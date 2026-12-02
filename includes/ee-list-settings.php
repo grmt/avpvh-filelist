@@ -61,6 +61,11 @@ if(current_user_can('manage_options') && isset($_POST['eePost']) && sanitize_tex
 		$eeSFL->eeListSettings['ListAccess'] = $eeListGrant;
 		foreach( $eeGrantErrors as $eeError ) { $eeSFL->eeUserMessages['warnings'][] = $eeError; }
 
+		// Who upload, edit and delete files on the front end, without these settings
+		list($eeFileManagers, $eeManagerErrors) = avpvh_flst_grant_from_post('eeFileManagers');
+		$eeSFL->eeListSettings['FileManagers'] = $eeFileManagers;
+		foreach( $eeManagerErrors as $eeError ) { $eeSFL->eeUserMessages['warnings'][] = $eeError; }
+
 		// Serve files through the download handler (set before avpvh_flst_limit_dir_access() below)
 		$eeSFL->eeListSettings['ProtectFiles'] = avpvh_flst_process_checkbox_input('ProtectFiles');
 
@@ -365,6 +370,10 @@ avpvh_flst_debug_log("Loading: List Settings", 'General');
 		 $eeOutput .= ' /></div>
 
 		<div class="eeNote">' . __('Allow file deletion, file renaming, editing descriptions and dates.', 'avpvh-filelist') . '</div>
+
+		<h3>' . __('File Managers', 'avpvh-filelist') . '</h3>
+		<div class="eeNote">' . __('These users, roles and groups may upload, edit and delete files in this list on the front end, also when front-end management is off for everyone else and uploads are set to admins only. They can see the list and all its files, but not change these settings.', 'avpvh-filelist') . '</div>
+		' . avpvh_flst_grant_picker('eeFileManagers', $eeSFL->eeListSettings['FileManagers'] ?? array()) . '
 
 		<div id="eeAllowFrontManageWarning" class="eeNote" style="color:#b32d2e;font-weight:bold;' . ($eeSFL->eeListSettings['AllowFrontManage'] == 'YES' ? '' : 'display:none;') . '">&#9888; ' . __('Warning: Front-End Management is enabled. Any visitor who can access this page will be able to delete, rename, and edit files. Restrict access to this page using WordPress page protection or a members-only plugin.', 'avpvh-filelist') . '</div>
 

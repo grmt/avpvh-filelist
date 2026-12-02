@@ -153,6 +153,37 @@ class AccessTest extends TestCase {
 		$this->assertTrue(avpvh_flst_user_can_change_file(1, $eeSettings, $eeOpen, 1));
 	}
 
+	public function test_file_managers_manage_files_but_not_the_list() {
+		$GLOBALS['eeTestUsers'][4] = array('login' => 'kees', 'email' => 'kees@example.org', 'roles' => array('subscriber'), 'caps' => array('read'));
+		$GLOBALS['eeTestFilters']['avpvh_flst_user_groups'] = function($eeGroups, $eeUserID) {
+			return array(3 => array('bestuur'), 4 => array('bestuur', 'secretaris'))[$eeUserID] ?? $eeGroups;
+		};
+		$eeSettings = array('ShowList' => 'GRANTED', 'ListAccess' => array('groups' => array('bestuur')), 'AllowFrontManage' => 'NO', 'AdminRole' => 5);
+		$GLOBALS['eeTestOptions']['avpvh_flst_settings_1'] = $eeSettings + array('FileListDir' => 'files/');
+		$eeSecret = array('FilePath' => 'secret.pdf', 'Access' => array('groups' => array('penningmeester')));
+
+		// No file managers chosen: nobody is one
+		$this->assertFalse(avpvh_flst_user_is_file_manager(1, 4));
+
+		$GLOBALS['eeTestOptions']['avpvh_flst_settings_1']['FileManagers'] = array('groups' => array('Secretaris'));
+
+		// The secretaris manages the files, including one narrowed to another group...
+		$this->assertTrue(avpvh_flst_user_is_file_manager(1, 4));
+		$this->assertTrue(avpvh_flst_user_manages_files(1, 4));
+		$this->assertTrue(avpvh_flst_user_can_change_file(1, $eeSettings, $eeSecret, 4));
+		$this->assertTrue(avpvh_flst_user_can_read_file(1, $eeSettings, $eeSecret, 4));
+		// ...but not the list's settings in wp-admin
+		$this->assertFalse(avpvh_flst_user_manages_list(1, 4));
+
+		// Another bestuurslid sees the list, but changes nothing while front-end management is off
+		$this->assertTrue(avpvh_flst_user_can_see_list(1, $eeSettings, 3));
+		$this->assertFalse(avpvh_flst_user_manages_files(1, 3));
+		$this->assertFalse(avpvh_flst_user_can_change_file(1, $eeSettings, array('FilePath' => 'open.pdf'), 3));
+
+		// Logged out: never
+		$this->assertFalse(avpvh_flst_user_manages_files(1, 0));
+	}
+
 	public function test_protected_url_keeps_the_extension_last() {
 		$this->assertSame(
 			'https://example.org/?sfl-list=2&sfl-dl=1&sfl-file=sub/my%20file%26x.pdf',

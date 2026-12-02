@@ -1291,8 +1291,8 @@ function avpvh_flst_file_editor() {
 	// Check if we should be doing this
 	// Note: is_admin() is NOT a user-identity check — it is TRUE for ALL admin-ajax.php requests,
 	// including unauthenticated nopriv ones. Authorise the user, per item below.
-	// List managers may always act; with AllowFrontManage = YES, visitors may act on items they may read.
-	if( !avpvh_flst_user_manages_list($eeSFL->eeListID, get_current_user_id()) AND ($eeSFL->eeListSettings['AllowFrontManage'] ?? 'NO') != 'YES' ) {
+	// List managers and file managers may always act; with AllowFrontManage = YES, visitors may act on items they may read.
+	if( !avpvh_flst_user_manages_files($eeSFL->eeListID, get_current_user_id()) AND ($eeSFL->eeListSettings['AllowFrontManage'] ?? 'NO') != 'YES' ) {
 		avpvh_flst_debug_log("ERROR: Front manage not allowed", 'Admin', $eeSFL->eeListID);
 		return;
 	}

@@ -135,6 +135,38 @@ function avpvh_flst_user_manages_list($eeListID, $eeUserID) {
 
 
 /**
+ * Is this user one of the list's file managers (its FileManagers grant)?
+ * File managers upload, edit and delete the list's files on the front end,
+ * without access to the list's settings in wp-admin.
+ *
+ * @param int $eeListID
+ * @param int $eeUserID
+ * @return bool
+ */
+function avpvh_flst_user_is_file_manager($eeListID, $eeUserID) {
+
+	if( (int) $eeUserID <= 0 ) { return FALSE; }
+
+	$eeSettings = get_option('avpvh_flst_settings_' . (int) $eeListID, array());
+	$eeGrant = is_array($eeSettings) ? ($eeSettings['FileManagers'] ?? array()) : array();
+
+	return !avpvh_flst_grant_is_empty($eeGrant) && avpvh_flst_user_matches_grant($eeGrant, $eeUserID);
+}
+
+
+/**
+ * May this user upload, edit and delete the list's files: its wp-admin managers and its file managers.
+ *
+ * @param int $eeListID
+ * @param int $eeUserID
+ * @return bool
+ */
+function avpvh_flst_user_manages_files($eeListID, $eeUserID) {
+	return avpvh_flst_user_manages_list($eeListID, $eeUserID) || avpvh_flst_user_is_file_manager($eeListID, $eeUserID);
+}
+
+
+/**
  * @param array $eeSettings
  * @return bool
  */
@@ -155,7 +187,7 @@ function avpvh_flst_user_can_see_list($eeListID, $eeSettings, $eeUserID) {
 
 	$eeUserID = (int) $eeUserID;
 
-	if( avpvh_flst_user_manages_list($eeListID, $eeUserID) ) { return TRUE; }
+	if( avpvh_flst_user_manages_files($eeListID, $eeUserID) ) { return TRUE; }
 
 	switch ( $eeSettings['ShowList'] ?? 'YES' ) {
 		case 'YES':     return TRUE;
@@ -178,7 +210,7 @@ function avpvh_flst_user_can_see_list($eeListID, $eeSettings, $eeUserID) {
  */
 function avpvh_flst_user_can_read_file($eeListID, $eeSettings, $eeFileArray, $eeUserID) {
 
-	if( avpvh_flst_user_manages_list($eeListID, $eeUserID) ) { return TRUE; }
+	if( avpvh_flst_user_manages_files($eeListID, $eeUserID) ) { return TRUE; }
 	if( !avpvh_flst_user_can_see_list($eeListID, $eeSettings, $eeUserID) ) { return FALSE; }
 
 	$eeGrant = avpvh_flst_file_grant($eeFileArray);
@@ -189,7 +221,7 @@ function avpvh_flst_user_can_read_file($eeListID, $eeSettings, $eeFileArray, $ee
 
 /**
  * May this user rename, delete, move or edit this item?
- * List managers always may; others only with front-end management on, and only items they may read.
+ * List managers and file managers always may; others only with front-end management on, and only items they may read.
  *
  * @param int   $eeListID
  * @param array $eeSettings
@@ -199,7 +231,7 @@ function avpvh_flst_user_can_read_file($eeListID, $eeSettings, $eeFileArray, $ee
  */
 function avpvh_flst_user_can_change_file($eeListID, $eeSettings, $eeFileArray, $eeUserID) {
 
-	if( avpvh_flst_user_manages_list($eeListID, $eeUserID) ) { return TRUE; }
+	if( avpvh_flst_user_manages_files($eeListID, $eeUserID) ) { return TRUE; }
 	if( ($eeSettings['AllowFrontManage'] ?? 'NO') !== 'YES' ) { return FALSE; }
 
 	return avpvh_flst_user_can_read_file($eeListID, $eeSettings, $eeFileArray, $eeUserID);

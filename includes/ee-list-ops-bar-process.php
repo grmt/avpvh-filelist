@@ -36,7 +36,7 @@ if( isset($_POST['eeSFL_ListOpsBarGo']) ) {
 
 	// SECURITY: A valid nonce only proves the form came from this site, not that the visitor may manage files.
 	// Front-end visitors may only download (when bulk download is enabled) unless front-end management is on.
-	if($eeProceed && !$eeAdmin && !avpvh_flst_user_manages_list($eeSFL->eeListID, get_current_user_id())) {
+	if($eeProceed && !$eeAdmin && !avpvh_flst_user_manages_files($eeSFL->eeListID, get_current_user_id())) {
 		$eeCanManage = $eeSFL->eeListSettings['AllowFrontManage'] == 'YES';
 		$eeCanDownload = $eeCanManage || $eeSFL->eeListSettings['AllowBulkFileDownload'] == 'YES';
 		if( $fileOpsAction == 'Download' ? !$eeCanDownload : !$eeCanManage ) {

@@ -22,6 +22,7 @@ The full list is in the changelog in `readme.txt`. In short:
 - *Protect files* per list: WordPress serves the files and checks access on every download (with Range support for media, and optional nginx `X-Accel-Redirect`). Direct URLs are blocked: a deny-all `.htaccess` for Apache, a location block to add for nginx. Files that could run scripts in the browser (HTML, SVG) are always sent as downloads.
 - A list can be shown to specific users, roles or directory groups, and a single file can be limited further within that audience.
 - Per-list admin access through the list's "Admin Role".
+- Per-list file managers: users, roles or directory groups who upload, edit and delete files on the front end, without access to the list's settings.
 
 **LDAP and directory groups**
 - Groups come from an LDAP directory ("Groups" tab), looked up by user name or e-mail address and cached for 15 minutes. If the directory can't be reached, group access fails closed.
