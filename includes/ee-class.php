@@ -168,6 +168,7 @@ class Avpvh_Flst_Main {
 		'ShowSubmitterInfo' => 'NO', // Show who uploaded the file (name linked to their email)
 		'ShowSubmitterEmail' => 'NO', // Show the submitter's email address as a clickable mailto link
 		'AllowFrontManage' => 'NO', // Allow front-side users to manage files (YES or NO)
+		'FileManagers' => array(), // Users, roles and directory groups who upload, edit and delete files on the front end
 		'SmoothScroll' => 'YES', // Use the awesome and cool JavaScript smooth scroller after an upload or folder click
 
 		// Downloads

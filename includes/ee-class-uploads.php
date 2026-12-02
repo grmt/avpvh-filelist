@@ -162,7 +162,7 @@ class Avpvh_Flst_Uploads {
 			}
 
 			// Enforce AllowUploads policy for callers who don't manage the list
-			if( !avpvh_flst_user_manages_list($eeListID, get_current_user_id()) ) {
+			if( !avpvh_flst_user_manages_files($eeListID, get_current_user_id()) ) {
 				$eeAllowUploads = $eeObject->eeListSettings['AllowUploads'] ?? 'NO';
 				if( $eeAllowUploads === 'USER' && !get_current_user_id() ) {
 					return FALSE;
@@ -521,7 +521,7 @@ class Avpvh_Flst_Uploads {
 		// Enforce AllowUploads policy on every request.
 		// SECURITY: is_admin() returns TRUE on admin-ajax.php and cannot guard frontend AJAX uploads.
 		// The list's managers are always permitted; all other callers go through the policy check.
-		if( !avpvh_flst_user_manages_list($eeListID, get_current_user_id()) ) {
+		if( !avpvh_flst_user_manages_files($eeListID, get_current_user_id()) ) {
 
 			avpvh_flst_debug_log("Checking upload permissions for non-admin caller...", 'Upload', $eeObject->eeListID);
 			// Who should be uploading?

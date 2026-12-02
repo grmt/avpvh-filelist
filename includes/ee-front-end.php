@@ -56,6 +56,13 @@ function avpvh_flst_front_end($atts, $content = null) { // Shortcode Usage: [eeS
 	}
 	$eeSFL->eeListID = $eeShortcodeListID;
 
+	// File managers get the front-end management controls on this page view. Only the
+	// in-memory settings change: every action is authorised again on its own request
+	// (avpvh_flst_user_manages_files()), and the stored setting stays as it is.
+	if( avpvh_flst_user_is_file_manager($eeShortcodeListID, get_current_user_id()) ) {
+		$eeSFL->eeListSettings['AllowFrontManage'] = 'YES';
+	}
+
 	if($atts && array_filter($atts)) { // Only log if actual attributes were provided
 
 		// Show the Shortcode in the Log
@@ -136,7 +143,7 @@ function avpvh_flst_front_end($atts, $content = null) { // Shortcode Usage: [eeS
 	        if( get_current_user_id() ) { break; } else { $eeSFL->eeListSettings['AllowUploads'] = 'NO'; }
 	    case 'ADMIN':
 	        // Show It If...
-	        if(current_user_can('manage_options') || avpvh_flst_user_manages_list($eeSFL->eeListID, get_current_user_id())) { break; } else { $eeSFL->eeListSettings['AllowUploads'] = 'NO'; }
+	        if(current_user_can('manage_options') || avpvh_flst_user_manages_files($eeSFL->eeListID, get_current_user_id())) { break; } else { $eeSFL->eeListSettings['AllowUploads'] = 'NO'; }
 	        break;
 		default:
 			$eeSFL->eeListSettings['AllowUploads'] = 'NO'; // Show Nothing
@@ -220,7 +227,7 @@ function avpvh_flst_front_end($atts, $content = null) { // Shortcode Usage: [eeS
 	        if( get_current_user_id() ) { break; } else { $eeSFL->eeListSettings['ShowList'] = 'NO'; }
 	    case 'ADMIN':
 	        // Show It If...
-	        if(current_user_can('manage_options') || avpvh_flst_user_manages_list($eeSFL->eeListID, get_current_user_id())) { break; } else { $eeSFL->eeListSettings['ShowList'] = 'NO'; }
+	        if(current_user_can('manage_options') || avpvh_flst_user_manages_files($eeSFL->eeListID, get_current_user_id())) { break; } else { $eeSFL->eeListSettings['ShowList'] = 'NO'; }
 	        break;
 		default:
 			$eeSFL->eeListSettings['ShowList'] = 'NO'; // Show Nothing
