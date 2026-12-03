@@ -1849,3 +1849,111 @@ msgstr ""
 #: simple-file-list.php:187
 msgid "This plugin will not work under this configuration."
 msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Close"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "From"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Your E-mail Address"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "To"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "An e-mail address"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Groups"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Mailing Lists"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Everyone in the group or mailing list gets their own e-mail with the links."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "name@example.org"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "E-mail address"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "CC"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "optional"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Subject"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Message"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "The e-mail contains a link to each file. On a protected list, a recipient only opens the files they may see."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Use These Files"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Please enter your e-mail address."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "You can't send to this group or mailing list."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Please enter the address to send to."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Sending to this group or mailing list is not available."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "The e-mail could not be sent."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Sending…"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Sent."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Sent to %d people."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Choose at least one file."
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "File sending is not enabled"
+msgstr ""
+
+#: includes/ee-class-send.php
+msgid "Too many emails sent. Please try again later."
+msgstr ""

@@ -14,129 +14,148 @@ class Avpvh_Flst_Send {
 	);
 
 
-	// The Pop-Up Entry Form
+	// The send dialog: a native <dialog>, opened by eeSFLE_SendFile()
 	public function email_send_form() {
 
 		global $eeSFL;
 
-		$eeCount = is_array($eeSFL->eeAllFiles) ? count($eeSFL->eeAllFiles) : 0;
+		$eeUser = wp_get_current_user();
+		$eeUserID = (int) ($eeUser->ID ?? 0);
+		$eeTargets = avpvh_flst_send_targets($eeUserID, (int) $eeSFL->eeListID);
 
-		// Send Files Overlay - Hidden until the Send link is clicked
-		 $eeOutput = '
+		$eeFiles = array();
+		foreach( (array) $eeSFL->eeAllFiles as $eeKey => $eeFileArray ) {
+			if( is_array($eeFileArray) && isset($eeFileArray['FilePath']) && ($eeFileArray['FileExt'] ?? '') !== 'folder' ) {
+				$eeFiles[$eeKey] = (string) $eeFileArray['FilePath'];
+			}
+		}
 
+		$eeOutput = '
 		<script>
-			var eeSFL_SendNonce = "' . wp_create_nonce( "eeSFL_SendNonce" ) . '";
-			var eeSFL_SendingSpinnerURL = "' . $eeSFL->eeEnvironment['pluginURL'] . 'images/sending.gif";
+			var eeSFL_SendNonce = "' . esc_js(wp_create_nonce('eeSFL_SendNonce')) . '";
 		</script>
 
-		<div class="eeSFL_Modal" id="eeSFL_Modal_SendFiles">
-		<div class="eeSFL_ModalBackground"></div>
-		<div class="eeSFL_ModalBody">
+		<dialog class="eeSFL_SendDialog" id="eeSFL_Modal_SendFiles" aria-labelledby="eeSFL_SendTitle">
+		<form id="eeSFLE_SendFileForm" method="post" novalidate>
 
-			<button id="eeSFL_Modal_Send_Close" class="eeSFL_ModalClose">&times;</button>
+			<header class="eeSFL_SendHeader">
+				<h2 id="eeSFL_SendTitle">' . esc_html__('Send Files by Email', 'avpvh-filelist') . '</h2>
+				<button type="button" class="eeSFL_SendClose" aria-label="' . esc_attr__('Close', 'avpvh-filelist') . '">&times;</button>
+			</header>
 
-			<h1>' . __('Send Files by Email', 'avpvh-filelist') . '</h1>';
+			<div class="eeSFL_SendFields" id="eeSFLE_MessageDetials">
 
-			if($eeCount > 1) {
-				 $eeOutput .= '<button class="button eeFont100p" onclick="eeSFLE_Send_AddMoreFiles();">' . __('Add More Files', 'avpvh-filelist') . '</button> ';
+				<div class="eeSFL_SendRow">
+					<span class="eeSFL_SendLabel">' . esc_html__('Files', 'avpvh-filelist') . '</span>
+					<div><span id="eeSFLE_SendTheseFilesList"></span>';
+
+		if( count($eeFiles) > 1 ) {
+			$eeOutput .= ' <button type="button" class="button-link eeSFL_SendPick">' . esc_html__('Add More Files', 'avpvh-filelist') . '</button>';
+		}
+
+		$eeOutput .= '</div>
+				</div>
+
+				<div class="eeSFL_SendRow">
+					<label class="eeSFL_SendLabel" for="eeSFL_SendFrom">' . esc_html__('From', 'avpvh-filelist') . '</label>';
+
+		if( $eeUserID > 0 && is_email($eeUser->user_email) ) {
+			// Signed in: replies go to the account's own address
+			$eeOutput .= '
+					<div class="eeSFL_SendFixed">' . esc_html(trim($eeUser->display_name . ' <' . $eeUser->user_email . '>')) . '</div>';
+		} else {
+			$eeOutput .= '
+					<input type="email" name="eeSFL_SendFrom" id="eeSFL_SendFrom" required autocomplete="email" placeholder="' . esc_attr__('Your E-mail Address', 'avpvh-filelist') . '" />';
+		}
+
+		$eeOutput .= '
+				</div>
+
+				<div class="eeSFL_SendRow">
+					<label class="eeSFL_SendLabel" for="eeSFL_SendTarget">' . esc_html__('To', 'avpvh-filelist') . '</label>
+					<div>';
+
+		if( $eeTargets ) {
+			$eeOutput .= '
+						<select name="eeSFL_SendTarget" id="eeSFL_SendTarget">
+							<option value="">' . esc_html__('An e-mail address', 'avpvh-filelist') . '</option>';
+			foreach( array('group' => __('Groups', 'avpvh-filelist'), 'list' => __('Mailing Lists', 'avpvh-filelist')) as $eeKind => $eeKindLabel ) {
+				$eeOfKind = array_filter($eeTargets, function($eeTarget) use ($eeKind) { return $eeTarget['kind'] === $eeKind; });
+				if( !$eeOfKind ) { continue; }
+				$eeOutput .= '
+							<optgroup label="' . esc_attr($eeKindLabel) . '">';
+				foreach( $eeOfKind as $eeTarget ) {
+					$eeOutput .= '<option value="' . esc_attr($eeTarget['id']) . '">' . esc_html($eeTarget['label']) . '</option>';
+				}
+				$eeOutput .= '</optgroup>';
+			}
+			$eeOutput .= '
+						</select>
+						<p class="eeSFL_SendNote eeSFL_SendTargetNote" hidden>' . esc_html__('Everyone in the group or mailing list gets their own e-mail with the links.', 'avpvh-filelist') . '</p>';
+		}
+
+		$eeOutput .= '
+						<div class="eeSFL_SendAddress">
+							<input type="email" name="eeSFL_SendTo" id="eeSFL_SendTo" autocomplete="off" placeholder="' . esc_attr__('name@example.org', 'avpvh-filelist') . '" aria-label="' . esc_attr__('E-mail address', 'avpvh-filelist') . '" />
+							<label class="eeSFL_SendCc"><span>' . esc_html__('CC', 'avpvh-filelist') . '</span>
+							<input type="email" name="eeSFL_SendCc" id="eeSFL_SendCc" autocomplete="off" placeholder="' . esc_attr__('optional', 'avpvh-filelist') . '" /></label>
+						</div>
+					</div>
+				</div>
+
+				<div class="eeSFL_SendRow">
+					<label class="eeSFL_SendLabel" for="eeSFL_SendSubject">' . esc_html__('Subject', 'avpvh-filelist') . '</label>
+					<input type="text" name="eeSFL_SendSubject" id="eeSFL_SendSubject" maxlength="200" />
+				</div>
+
+				<div class="eeSFL_SendRow">
+					<label class="eeSFL_SendLabel" for="eeSFL_SendMessage">' . esc_html__('Message', 'avpvh-filelist') . '</label>
+					<textarea name="eeSFL_SendMessage" id="eeSFL_SendMessage" rows="6"></textarea>
+				</div>
+
+				<p class="eeSFL_SendNote">' . esc_html__('The e-mail contains a link to each file. On a protected list, a recipient only opens the files they may see.', 'avpvh-filelist') . '</p>
+			</div>';
+
+		if( count($eeFiles) > 1 ) {
+
+			$eeOutput .= '
+			<fieldset class="eeSFL_SendPicker" id="eeSFLE_SendMoreFiles" hidden>
+				<legend>' . esc_html__('Add More Files', 'avpvh-filelist') . '</legend>
+				<ul>';
+
+			foreach( $eeFiles as $eeKey => $eeFilePath ) {
+				$eeOutput .= '
+					<li class="eeSFLE_AddFileID_' . esc_attr($eeKey) . '"><label><input type="checkbox" value="' . esc_attr($eeFilePath) . '" /> ' . esc_html($eeFilePath) . '</label></li>';
 			}
 
-			 $eeOutput .= '
+			$eeOutput .= '
+				</ul>
+			</fieldset>';
+		}
 
-			<p>' . __('Send an email with links to files. Add more files if needed.', 'avpvh-filelist') . '</p>
+		$eeOutput .= '
 
-			<p id="eeSFLE_SendTheseFilesList">' . __('Sending:', 'avpvh-filelist') . ' <em></em></p>
+			<p class="eeSFL_SendStatus" role="status" aria-live="polite"></p>
 
-			<form id="eeSFLE_SendFileForm" action="' . $eeSFL->get_this_url() . '" method="POST">
+			<footer class="eeSFL_SendButtons">
+				<button type="button" class="button eeSFL_SendCancel">' . esc_html__('Cancel', 'avpvh-filelist') . '</button>
+				<button type="button" class="button eeSFL_SendPickDone" hidden>' . esc_html__('Use These Files', 'avpvh-filelist') . '</button>
+				<button type="submit" class="button button-primary eeSFL_SendSubmit">' . esc_html__('Send', 'avpvh-filelist') . '</button>
+			</footer>
 
-				<input type="hidden" name="eeListID" value="' . $eeSFL->eeListID . '" />
+		</form>
+		</dialog>';
 
-				<fieldset id="eeSFLE_MessageDetials">
-
-				<h2>' . __('Message Details', 'avpvh-filelist') . '</h2>
-
-					<label for="eeSFL_SendFrom">' . __('Your Address', 'avpvh-filelist'). '</label>
-					<input required type="email" name="eeSFL_SendFrom" value="" size="64" id="eeSFL_SendFrom" />
-					<small class="eeSFL_ModalNote">' . __('Enter your email address.', 'avpvh-filelist') . '</small>
-
-					<label for="eeSFL_SendTo">' . __('The TO Address', 'avpvh-filelist'). '</label>
-					<input required type="email" name="eeSFL_SendTo" value="" size="64" id="eeSFL_SendTo" />
-					<small class="eeSFL_ModalNote">' . __('Enter the address to send the message to.', 'avpvh-filelist') . '</small>
-
-					<label for="eeSFL_SendCc">' . __('The CC Address', 'avpvh-filelist'). '</label>
-					<input type="text" name="eeSFL_SendCc" value="" size="64" id="eeSFL_SendCc" />
-					<small class="eeSFL_ModalNote">' . __('Enter an address to copy the message to.', 'avpvh-filelist') . '</small>
-
-					<label for="eeSFL_SendSubject">' . __('The Subject', 'avpvh-filelist'). '</label>
-					<input type="text" name="eeSFL_SendSubject" value="" size="64" id="eeSFL_SendSubject" />
-					<small class="eeSFL_ModalNote">' . __('Enter the email subject.', 'avpvh-filelist') . '</small>
-
-					<label for="eeSFL_SendMessage">' . __('The Message', 'avpvh-filelist'). '</label>
-					<textarea name="eeSFL_SendMessage" id="eeSFL_SendMessage" cols="64" rows="5"></textarea>
-
-					<br class="eeClear" />
-
-					<span id="SendFilesButton">
-						<button class="button" onclick="eeSFLE_DoFileSend()">' . __('Send', 'avpvh-filelist') . '</button>
-					</span>
-
-				</fieldset>';
-
-
-				if( $eeCount > 1 ) {
-
-					 $eeOutput .= '
-
-					<fieldset id="eeSFLE_SendMoreFiles">
-
-					<h3>' . __('Add More Files', 'avpvh-filelist') . '</h3>
-
-				<table>
-				 <tbody>';
-
-				if(is_array($eeSFL->eeAllFiles)) {
-					foreach( $eeSFL->eeAllFiles as $eeKey => $eeFileArray) {
-
-						$eeFileNameDisplay = $eeFileArray['FilePath'];
-
-						if($eeFileArray['FileExt'] != 'folder') { // We can't send folders, yet.
-
-							 $eeOutput .= '
-
-							<tr>
-								<td class="eeSFLE_AddFileID_' . esc_attr($eeKey) . '"><input type="checkbox" name="eeSFLE_SendTheseFiles[]" value="' . esc_attr(urlencode($eeFileArray['FilePath'])) . '"/></td>
-								<td>' . esc_html($eeFileNameDisplay) . '</td>
-							</tr>';
-						}
-					}
-
-					 $eeOutput .= '</tbody>
-						</table>
-
-						<p><button class="button eeInline eeFont100p" onclick="eeSFLE_Send_AddTheseFiles();">' . __('Add These Files', 'avpvh-filelist') . '</button>
-							<button class="button eeInline eeFont100p" onclick="eeSFLE_Send_AddMoreCancel();">' . __('Cancel', 'avpvh-filelist') . '</button></p>
-
-					</fieldset>';
-
-					}
-
-				}
-
-			 $eeOutput .= '
-
-			</form>
-
-		</div>
-		</div>';
-
-		return  $eeOutput;
-
+		return $eeOutput;
 	}
 
 
 
-
-
+	/**
+	 * Send the chosen files (AJAX). Returns 'SUCCESS', 'SUCCESS:<number of recipients>', or a message.
+	 *
+	 * @return string
+	 */
 	public function send_files_email() {
 
 		// Nonce Check
@@ -144,165 +163,91 @@ class Avpvh_Flst_Send {
 
 		global $eeSFL;
 
-		$eeFilesArray = FALSE;
-		$eeFileLinks = '';
-		$eeSubject = FALSE;
-		$eeBcc = FALSE;
+		$eeUserID = get_current_user_id();
 
 		// Get List Settings
-		if(isset($_POST['id'])) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashing before sanitization on next line
-			$eeTemp = wp_unslash($_POST['id']);
-			$eeSFL->eeListID = absint(sanitize_text_field($eeTemp));
-			$eeSFL->get_settings($eeSFL->eeListID);
+		if( !isset($_POST['id']) ) { return __('Missing List ID', 'avpvh-filelist'); }
+		$eeSFL->eeListID = absint(wp_unslash($_POST['id']));
+		$eeSFL->get_settings($eeSFL->eeListID);
+		if( !isset($eeSFL->eeListSettings['FileListDir']) ) { return __('Bad List ID', 'avpvh-filelist'); }
 
-			if(!isset($eeSFL->eeListSettings['FileListDir'])) {
-				return __('Bad List ID', 'avpvh-filelist');
-			}
-
-		} else {
-			return __('Missing List ID', 'avpvh-filelist');
-		}
-
-		// Verify that front-end file sending is enabled for this list
-		if($eeSFL->eeListSettings['AllowFrontSend'] != 'YES') {
-			avpvh_flst_debug_log("ERROR: Front-end file sending is disabled", 'Send', $eeSFL->eeListID);
-			return __('File sending is not enabled', 'avpvh-filelist');
-		}
-
-		// Only people who may see the list may send its files
-		if( !avpvh_flst_user_can_see_list($eeSFL->eeListID, $eeSFL->eeListSettings, get_current_user_id()) ) {
+		// Front-end sending must be on for this list, and only people who may see the list send its files
+		if( ($eeSFL->eeListSettings['AllowFrontSend'] ?? 'NO') !== 'YES' || !avpvh_flst_user_can_see_list($eeSFL->eeListID, $eeSFL->eeListSettings, $eeUserID) ) {
+			avpvh_flst_debug_log('ERROR: File sending is not enabled or not allowed', 'Send', $eeSFL->eeListID);
 			return __('File sending is not enabled', 'avpvh-filelist');
 		}
 
 		// Rate limit email sending per IP / user (max 10 emails per 15 minutes)
-		$eeCallerID = get_current_user_id() ? 'user_' . get_current_user_id() : 'ip_' . (isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown');
+		$eeCallerID = $eeUserID ? 'user_' . $eeUserID : 'ip_' . (isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown');
 		$eeRateKey = 'avpvh_flst_send_rate_' . substr(hash('sha256', $eeCallerID), 0, 32);
 		$eeSendCount = (int) get_transient($eeRateKey);
 		if( $eeSendCount >= 10 ) {
-			avpvh_flst_debug_log("ERROR: Email send rate limit exceeded for " . $eeCallerID, 'Send', $eeSFL->eeListID);
+			avpvh_flst_debug_log('ERROR: Email send rate limit exceeded for ' . $eeCallerID, 'Send', $eeSFL->eeListID);
 			return __('Too many emails sent. Please try again later.', 'avpvh-filelist');
 		}
+
+		// The sender: a signed-in user's own address, otherwise the one typed in
+		$eeUser = $eeUserID ? get_userdata($eeUserID) : FALSE;
+		$eeFrom = $eeUser && is_email($eeUser->user_email) ? $eeUser->user_email : sanitize_email(wp_unslash($_POST['from'] ?? ''));
+		if( !$eeFrom ) { return __('Please enter your e-mail address.', 'avpvh-filelist'); }
+
+		// Who to: a group or mailing list, or an address
+		$eeTargetID = sanitize_text_field(wp_unslash($_POST['target'] ?? ''));
+		$eeTargets = $eeTargetID !== '' ? avpvh_flst_send_targets($eeUserID, $eeSFL->eeListID) : array();
+		if( $eeTargetID !== '' && !isset($eeTargets[$eeTargetID]) ) {
+			return __('You can\'t send to this group or mailing list.', 'avpvh-filelist');
+		}
+		$eeTo = $eeTargetID === '' ? sanitize_email(wp_unslash($_POST['to'] ?? '')) : '';
+		if( $eeTargetID === '' && !$eeTo ) { return __('Please enter the address to send to.', 'avpvh-filelist'); }
+		$eeCc = $eeTargetID === '' ? sanitize_email(wp_unslash($_POST['cc'] ?? '')) : '';
+
+		$eeSubject = trim(wp_strip_all_tags(wp_unslash($_POST['subject'] ?? '')));
+		if( $eeSubject === '' ) { $eeSubject = __('File Notification', 'avpvh-filelist'); }
+		$eeMessage = trim(wp_strip_all_tags(wp_unslash($_POST['message'] ?? '')));
+
+		// The files: only listed ones the sender may open. For a protected list the link goes to the
+		// download handler, which checks the recipient's own access when they open it.
+		$eeStoredFiles = get_option('avpvh_flst_files_' . $eeSFL->eeListID, array());
+		$eeLinks = array();
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- avpvh_flst_send_request_files() sanitizes each path
+		foreach( avpvh_flst_send_request_files(wp_unslash($_POST['files'] ?? array())) as $eeFile ) {
+			foreach( (array) $eeStoredFiles as $eeStoredItem ) {
+				if( !is_array($eeStoredItem) || !isset($eeStoredItem['FilePath']) || ($eeStoredItem['FileExt'] ?? '') === 'folder' ) { continue; }
+				if( $eeStoredItem['FilePath'] !== $eeFile && basename($eeStoredItem['FilePath']) !== $eeFile ) { continue; }
+				if( avpvh_flst_user_can_read_file($eeSFL->eeListID, $eeSFL->eeListSettings, $eeStoredItem, $eeUserID) ) {
+					$eeLinks[] = array('name' => basename($eeStoredItem['FilePath']), 'url' => avpvh_flst_file_url($eeSFL->eeListID, $eeSFL->eeListSettings, $eeStoredItem['FilePath']));
+				}
+				break;
+			}
+		}
+		if( !$eeLinks ) { return __('No Files to Send', 'avpvh-filelist'); }
+
 		set_transient($eeRateKey, $eeSendCount + 1, 15 * MINUTE_IN_SECONDS);
 
-		// From
-		if(isset($_POST['from'])) { // 1 Required
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- sanitize_email handles slashing
-			$eeFrom = sanitize_email($_POST['from']);
-			if(!$eeFrom) { return __('Bad Address', 'avpvh-filelist') . ': FROM'; }
-		} else {
-			return __('Missing Address', 'avpvh-filelist') . ': FROM';
+		// A group or mailing list: the plugin that offered it sends the mail
+		if( $eeTargetID !== '' ) {
+			$eeResult = apply_filters('avpvh_flst_send_to_target', null, $eeTargetID, array(
+				'subject' => $eeSubject,
+				'message' => $eeMessage,
+				'links'   => $eeLinks,
+				'list_id' => (int) $eeSFL->eeListID,
+				'user_id' => $eeUserID,
+			));
+			if( is_wp_error($eeResult) ) { return $eeResult->get_error_message(); }
+			if( !is_int($eeResult) ) { return __('Sending to this group or mailing list is not available.', 'avpvh-filelist'); }
+			avpvh_flst_debug_log('Sent ' . count($eeLinks) . ' file link(s) to ' . $eeTargetID . ' (' . $eeResult . ' recipients)', 'Send', $eeSFL->eeListID);
+			return 'SUCCESS:' . $eeResult;
 		}
 
-		// To
-		if(isset($_POST['to'])) { // 1 Required
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- sanitize_email handles slashing
-			$eeTo = sanitize_email($_POST['to']);
-			if(!$eeTo) { return __('Bad Address', 'avpvh-filelist') . ': TO'; }
-		} else {
-			return __('Missing Address', 'avpvh-filelist') . ': TO';
-		}
+		// An address: one plain-text mail
+		$eeBody = ($eeMessage !== '' ? $eeMessage . PHP_EOL . PHP_EOL : '');
+		foreach( $eeLinks as $eeLink ) { $eeBody .= $eeLink['name'] . PHP_EOL . $eeLink['url'] . PHP_EOL . PHP_EOL; }
 
-		// CC
-		if(isset($_POST['cc'])) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- sanitize_email handles slashing
-			$eeCc = sanitize_email($_POST['cc']);
-		}
-
-		// BCC ?
-		if($eeSFL->eeListSettings['BccFileSender'] == 'YES') { $eeBcc = $eeFrom; }
-
-		// Subject
-		if(isset($_POST['subject'])) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashing before sanitization on next line
-			$eeTemp = wp_unslash($_POST['subject']);
-			$eeSubject = wp_strip_all_tags($eeTemp);
-		}
-		if(!$eeSubject) { $eeSubject = __('File Notification', 'avpvh-filelist'); }
-
-		// Message
-		if(isset($_POST['message'])) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashing before sanitization on next line
-			$eeTemp = wp_unslash($_POST['message']);
-			$eeMessage = wp_strip_all_tags($eeTemp);
-		}
-
-		// Files
-		if(isset($_POST['files'])) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Unslashing before sanitization on next line
-			$eeTemp = wp_unslash($_POST['files']);
-			$eeFiles = sanitize_text_field($eeTemp);
-			if(strpos($eeFiles, ',')) {
-				$eeFilesArray = explode(',', $eeFiles);
-			} else {
-				$eeFilesArray = array($eeFiles);
-			}
-
-		} else {
-			return __('No Files to Send', 'avpvh-filelist');
-		}
-
-		if( is_array($eeFilesArray) ) { // The files array checkboxes
-
-			// Validate requested files against stored file list
-			$eeStoredFiles = get_option('avpvh_flst_files_' . $eeSFL->eeListID, array());
-			if(!is_array($eeStoredFiles)) { $eeStoredFiles = array(); }
-
-			foreach($eeFilesArray as $eeFile) {
-				$eeFileTrimmed = ltrim(trim($eeFile), '/');
-				if($eeFileTrimmed === '') { continue; }
-
-				$eeMatchedPath = FALSE;
-				foreach($eeStoredFiles as $eeStoredItem) {
-					if(!isset($eeStoredItem['FilePath']) || ($eeStoredItem['FileExt'] ?? '') === 'folder') { continue; }
-					if($eeStoredItem['FilePath'] === $eeFileTrimmed || basename($eeStoredItem['FilePath']) === $eeFileTrimmed) {
-						$eeMatchedPath = $eeStoredItem['FilePath'];
-						$eeMatchedItem = $eeStoredItem;
-						break;
-					}
-				}
-
-				if($eeMatchedPath === FALSE) { continue; }
-
-				// Only files the sender may open themselves. For a protected list the link goes to the
-				// download handler, which checks the recipient's own access when they open it.
-				if( !avpvh_flst_user_can_read_file($eeSFL->eeListID, $eeSFL->eeListSettings, $eeMatchedItem, get_current_user_id()) ) { continue; }
-
-				$eeFileLinks .= avpvh_flst_file_url($eeSFL->eeListID, $eeSFL->eeListSettings, $eeMatchedPath) . PHP_EOL . PHP_EOL;
-			}
-
-			if( $eeFileLinks === '' ) {
-				return __('No Files to Send', 'avpvh-filelist');
-			}
-
-		} else {
-			return __('Bad File Array', 'avpvh-filelist');
-		}
-
-		// Footer
-		$eeFooter = PHP_EOL .  PHP_EOL . '';
-
-		// The Body
-		$eeMessage .= PHP_EOL .  PHP_EOL . $eeFileLinks . $eeFooter; // with Custom Footer
-
-		// Email Headers
+		$eeBcc = ($eeSFL->eeListSettings['BccFileSender'] ?? 'NO') === 'YES' ? $eeFrom : FALSE;
 		$eeHeaders = avpvh_flst_return_header_string($eeFrom, $eeCc, $eeBcc);
 
-		// TO DO -- Allow files to be attached if less than X MB
-		// $eeAttached = array();
-
-		// Send the Message
-		if( wp_mail($eeTo, $eeSubject, $eeMessage, $eeHeaders)) { // , $eeAttached
-			return 'SUCCESS';
-		} else {
-			return 'Email Failed to Send';
-		}
+		return wp_mail($eeTo, $eeSubject, $eeBody, $eeHeaders) ? 'SUCCESS' : __('The e-mail could not be sent.', 'avpvh-filelist');
 	}
-
-
-
-
-
 
 
 

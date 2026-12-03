@@ -398,7 +398,7 @@ msgstr "Zes uitgebreide tabbladen met krachtige functies"
 
 #: includes/ee-class-send.php:38
 msgid "Send Files by Email"
-msgstr "Verstuur bestanden per e-mail"
+msgstr "Bestanden per e-mail versturen"
 
 #: includes/ee-class-send.php:41 includes/ee-class-send.php:92
 msgid "Add More Files"
@@ -457,7 +457,7 @@ msgstr "De boodschap"
 
 #: includes/ee-class-send.php:80 includes/ee-class.php:600
 msgid "Send"
-msgstr "Verzenden"
+msgstr "Versturen"
 
 #: includes/ee-class-send.php:120
 msgid "Add These Files"
@@ -485,11 +485,11 @@ msgstr "Ontbrekend adres"
 
 #: includes/ee-class-send.php:204
 msgid "File Notification"
-msgstr "Bestandsmelding"
+msgstr "Bestanden voor je"
 
 #: includes/ee-class-send.php:225
 msgid "No Files to Send"
-msgstr "Geen bestanden om te verzenden"
+msgstr "Geen bestanden om te versturen"
 
 #: includes/ee-class-send.php:242
 msgid "Bad File Array"
@@ -2412,3 +2412,111 @@ msgstr "Deze plug-in werkt niet met deze configuratie."
 #~ "Deze plug-in vereist registratie om te kunnen werken. De functies voor "
 #~ "backend-toegang en frontend-beheer zijn uitgeschakeld. Bestanden bekijken "
 #~ "is nog steeds mogelijk. Neem contact op met de ondersteuning voor hulp."
+
+#: includes/ee-class-send.php
+msgid "Close"
+msgstr "Sluiten"
+
+#: includes/ee-class-send.php
+msgid "From"
+msgstr "Van"
+
+#: includes/ee-class-send.php
+msgid "Your E-mail Address"
+msgstr "Je e-mailadres"
+
+#: includes/ee-class-send.php
+msgid "To"
+msgstr "Aan"
+
+#: includes/ee-class-send.php
+msgid "An e-mail address"
+msgstr "Een e-mailadres"
+
+#: includes/ee-class-send.php
+msgid "Groups"
+msgstr "Groepen"
+
+#: includes/ee-class-send.php
+msgid "Mailing Lists"
+msgstr "Verzendlijsten"
+
+#: includes/ee-class-send.php
+msgid "Everyone in the group or mailing list gets their own e-mail with the links."
+msgstr "Iedereen in de groep of verzendlijst krijgt een eigen e-mail met de links."
+
+#: includes/ee-class-send.php
+msgid "name@example.org"
+msgstr "naam@voorbeeld.nl"
+
+#: includes/ee-class-send.php
+msgid "E-mail address"
+msgstr "E-mailadres"
+
+#: includes/ee-class-send.php
+msgid "CC"
+msgstr "CC"
+
+#: includes/ee-class-send.php
+msgid "optional"
+msgstr "optioneel"
+
+#: includes/ee-class-send.php
+msgid "Subject"
+msgstr "Onderwerp"
+
+#: includes/ee-class-send.php
+msgid "Message"
+msgstr "Bericht"
+
+#: includes/ee-class-send.php
+msgid "The e-mail contains a link to each file. On a protected list, a recipient only opens the files they may see."
+msgstr "De e-mail bevat een link naar elk bestand. Bij een beschermde lijst opent een ontvanger alleen de bestanden die hij of zij mag zien."
+
+#: includes/ee-class-send.php
+msgid "Use These Files"
+msgstr "Deze bestanden gebruiken"
+
+#: includes/ee-class-send.php
+msgid "Please enter your e-mail address."
+msgstr "Vul je e-mailadres in."
+
+#: includes/ee-class-send.php
+msgid "You can't send to this group or mailing list."
+msgstr "Je kunt niet naar deze groep of verzendlijst versturen."
+
+#: includes/ee-class-send.php
+msgid "Please enter the address to send to."
+msgstr "Vul het adres in waar de e-mail naartoe moet."
+
+#: includes/ee-class-send.php
+msgid "Sending to this group or mailing list is not available."
+msgstr "Versturen naar deze groep of verzendlijst is niet beschikbaar."
+
+#: includes/ee-class-send.php
+msgid "The e-mail could not be sent."
+msgstr "De e-mail kon niet worden verstuurd."
+
+#: includes/ee-class-send.php
+msgid "Sending…"
+msgstr "Versturen…"
+
+#: includes/ee-class-send.php
+msgid "Sent."
+msgstr "Verstuurd."
+
+#: includes/ee-class-send.php
+msgid "Sent to %d people."
+msgstr "Verstuurd naar %d personen."
+
+#: includes/ee-class-send.php
+msgid "Choose at least one file."
+msgstr "Kies minstens één bestand."
+
+#: includes/ee-class-send.php
+msgid "File sending is not enabled"
+msgstr "Bestanden versturen staat niet aan"
+
+#: includes/ee-class-send.php
+msgid "Too many emails sent. Please try again later."
+msgstr "Te veel e-mails verstuurd. Probeer het later opnieuw."

@@ -74,5 +74,6 @@ require dirname(__DIR__) . '/includes/ee-groups.php';
 require dirname(__DIR__) . '/includes/ee-access.php';
 require dirname(__DIR__) . '/includes/ee-lists.php';
 require dirname(__DIR__) . '/includes/ee-search.php';
+require dirname(__DIR__) . '/includes/ee-send.php';
 if (!function_exists('add_action')) { function add_action($eeHook, $eeCallback, $eePriority = 10, $eeArgs = 1) { return true; } }
 require dirname(__DIR__) . '/includes/ee-migrate.php';

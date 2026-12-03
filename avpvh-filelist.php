@@ -8,7 +8,7 @@ Plugin Name: AV-PvH File List
 Plugin URI: https://github.com/grmt/avpvh-filelist
 Description: File lists with uploads, access control, search and paging. Based on Simple File List by Mitchell Bennis (simplefilelist.com); not affiliated with the original author.
 Author: grmt
-Version: 1.0.5
+Version: 1.0.6
 Requires at least: 7.1
 Requires PHP: 8.4
 Author URI: https://github.com/grmt
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 require_once __DIR__ . '/includes/ee-github-updater.php';
 
 // CONSTANTS
-if(!defined('AVPVH_FLST_VERSION')) { define('AVPVH_FLST_VERSION', '1.0.5'); }
+if(!defined('AVPVH_FLST_VERSION')) { define('AVPVH_FLST_VERSION', '1.0.6'); }
 define('AVPVH_FLST_NAME', 'AV-PvH File List');
 define('AVPVH_FLST_SLUG', 'avpvh-filelist');
 define('AVPVH_FLST_PRODUCT', 'Free');
@@ -166,6 +166,16 @@ function avpvh_flst_setup() {
 
 		// Extensions
 		'eeChooseListText' => __('Choose List', 'avpvh-filelist'),
+
+		// Sending files
+		'sendTexts' => array(
+			'sending' => __('Sending…', 'avpvh-filelist'),
+			'sent'    => __('Sent.', 'avpvh-filelist'),
+			/* translators: %d: number of people */
+			'queued'  => __('Sent to %d people.', 'avpvh-filelist'),
+			'failed'  => __('The e-mail could not be sent.', 'avpvh-filelist'),
+			'noFiles' => __('Choose at least one file.', 'avpvh-filelist'),
+		),
 	);
 
 
@@ -178,6 +188,7 @@ function avpvh_flst_setup() {
 		include_once(plugin_dir_path(__FILE__) . 'includes/ee-groups.php');
 		include_once(plugin_dir_path(__FILE__) . 'includes/ee-access.php');
 		include_once(plugin_dir_path(__FILE__) . 'includes/ee-search.php');
+		include_once(plugin_dir_path(__FILE__) . 'includes/ee-send.php');
 		include_once(plugin_dir_path(__FILE__) . 'includes/ee-migrate.php');
 
 		// A site moving over from Simple File List: before anything reads the settings
