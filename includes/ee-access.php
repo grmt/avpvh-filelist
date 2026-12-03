@@ -326,6 +326,7 @@ function avpvh_flst_resolve_file_request($eeListID, $eeFilePath, $eeThumb, $eeUs
 		}
 	}
 	if( $eeFileArray === null ) { return $eeDenied; }
+	$eeFilePath = (string) $eeFileArray['FilePath']; // From here on the list's own entry, not the request
 
 	if( !avpvh_flst_user_can_read_file($eeListID, $eeSettings, $eeFileArray, $eeUserID) ) { return $eeDenied; }
 
