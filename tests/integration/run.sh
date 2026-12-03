@@ -148,6 +148,34 @@ expect "page view: the maximum follows the server" "$(wp eval '$s = get_option("
 wp eval '$s = get_option("avpvh_flst_settings_1"); $s["UploadMaxFileSize"] = 9999; update_option("avpvh_flst_settings_1", $s); do_shortcode("[avpvh_filelist]");' >/dev/null 2>&1
 expect "command line: the server maximum is left alone" "$(wp eval '$s = get_option("avpvh_flst_settings_1"); echo (int) $s["UploadMaxFileSize"] === 9999 && $s["AllowUploads"] === "ADMIN" ? "yes" : "no";')"
 
+# Sending files: to an address, and to a group offered by another plugin
+echo "--- sending files"
+$DC exec -T -u www-data wordpress bash -c 'mkdir -p /var/www/html/wp-content/mu-plugins && cat > /var/www/html/wp-content/mu-plugins/send-targets.php <<"PHP"
+<?php
+add_filter("avpvh_flst_send_targets", function ($targets, $user_id) {
+	return $user_id === 1 ? array(array("id" => "group:bestuur", "label" => "Bestuur", "kind" => "group")) : $targets;
+}, 10, 2);
+add_filter("avpvh_flst_send_to_target", function ($result, $target, $mail) {
+	update_option("sfl_it_sent_to_target", array("target" => $target) + $mail);
+	return 3;
+}, 10, 3);
+add_filter("pre_wp_mail", function ($return, $atts) {
+	update_option("sfl_it_wp_mail", $atts);
+	return true;
+}, 10, 2);
+PHP'
+SEND_SETUP='$s = get_option("avpvh_flst_settings_1"); $s["AllowFrontSend"] = "YES"; update_option("avpvh_flst_settings_1", $s);
+require_once WP_PLUGIN_DIR . "/avpvh-filelist/includes/ee-class-send.php"; $send = new Avpvh_Flst_Send();
+$file = get_option("avpvh_flst_files_1")[0]["FilePath"];
+$_POST = $_REQUEST = array("eeSecurity" => wp_create_nonce("eeSFL_SendNonce"), "id" => 1, "subject" => "Notulen", "message" => "Zie bijlage", "files" => array($file));'
+expect "send: a group the plugin offers" "$(wp eval --user=1 "$SEND_SETUP"' $_POST["target"] = "group:bestuur"; $r = $send->send_files_email(); $m = get_option("sfl_it_sent_to_target");
+echo $r === "SUCCESS:3" && $m["target"] === "group:bestuur" && $m["subject"] === "Notulen" && $m["links"][0]["name"] === basename($file) && $m["user_id"] === 1 ? "yes" : "no: $r";' 2>/dev/null)"
+expect "send: a group it doesn't offer is refused" "$(wp eval --user=1 "$SEND_SETUP"' $_POST["target"] = "group:penningmeester"; delete_option("sfl_it_sent_to_target"); $r = $send->send_files_email();
+echo strpos($r, "SUCCESS") === false && get_option("sfl_it_sent_to_target") === false ? "yes" : "no: $r";' 2>/dev/null)"
+expect "send: an address, with the signed-in sender as reply address" "$(wp eval --user=1 "$SEND_SETUP"' $_POST["to"] = "lid@example.org"; $r = $send->send_files_email(); $m = get_option("sfl_it_wp_mail");
+echo $r === "SUCCESS" && $m["to"] === "lid@example.org" && strpos($m["message"], basename($file)) !== false && strpos($m["headers"], "Reply-To: admin@example.org") !== false ? "yes" : "no: $r";' 2>/dev/null)"
+$DC exec -T -u www-data wordpress rm -f /var/www/html/wp-content/mu-plugins/send-targets.php
+
 # The last file leaving the folder: the rescan must store the empty list
 echo "--- the last file removed from the folder"
 $DC exec -T -u www-data wordpress bash -c 'cd /var/www/html/wp-content/uploads/simple-file-list && find . -maxdepth 1 -type f ! -name index.html ! -name .htaccess -delete'

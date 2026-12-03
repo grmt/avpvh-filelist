@@ -4,7 +4,7 @@ Tags: file manager, file sharing, document library, file access, ldap
 Requires at least: 7.1
 Requires PHP: 8.4
 Tested up to: 7.1
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,11 @@ In the [issues on GitHub](https://github.com/grmt/avpvh-filelist/issues). Please
 
 
 == Changelog ==
+
+= 1.0.6 =
+* New: Send files to a group or a mailing list. With avpvh-members, the "To" field of the send dialog offers your own directory groups (not the membership groups) and the mailing lists you may send to; everyone gets their own e-mail, sent and archived through Mailings. Other plugins can offer targets through the `avpvh_flst_send_targets` and `avpvh_flst_send_to_target` filters.
+* Change: The send dialog is a proper dialog: it stays above the site header, fits small screens, closes with Escape, and shows the result in the dialog instead of an alert. Signed-in senders no longer type their own address; replies go to their account's address. File names with a comma can be sent.
+* New: File managers per list: users, roles or directory groups who upload, rename, describe, date and delete the list's files on the front end, without access to its settings in wp-admin.
 
 = 1.0.5 =
 * New: The LDAP bind password can come from a file, such as a Docker secret: define `AVPVH_FLST_LDAP_BIND_PASSWORD_FILE` in wp-config.php with the path of the file. It takes precedence over `AVPVH_FLST_LDAP_BIND_PASSWORD` and the stored password.
