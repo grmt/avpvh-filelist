@@ -11,7 +11,7 @@ class Avpvh_Flst_Uploads {
 	public $eeUploadedFiles = array(); // Save the original file names for an upload job
 
 
-	public function upload_form() {
+	public function upload_form($eeCollapsible = FALSE) {
 
 		global $eeSFL;
 		 $eeOutput = '';
@@ -19,8 +19,13 @@ class Avpvh_Flst_Uploads {
 		$eeObject = $eeSFL;
 		$eeListID = $eeObject->eeListID;
 
-		// User Messaging
+		// User Messaging (stays outside the disclosure so upload results are always visible)
 		 $eeOutput .= $eeObject->results_notification();
+
+		if($eeCollapsible) {
+			 $eeOutput .= '<details class="eeSFL_UploadToggle">' . "\n"
+				. '<summary class="eeSFL_UploadToggleSummary">' . esc_html__('Upload Files', 'avpvh-filelist') . '</summary>';
+		}
 
 		 $eeOutput .= '
 
@@ -39,9 +44,13 @@ class Avpvh_Flst_Uploads {
 
 		 $eeOutput .= wp_nonce_field( 'avpvh-filelist-upload-form', 'avpvh-filelist-upload-form-nonce', TRUE, FALSE);
 
-		 $eeOutput .= '
+		if(!$eeCollapsible) {
+			 $eeOutput .= '
 
-		<h2 class="eeSFL_UploadFilesTitle">' . __('Upload Files', 'avpvh-filelist') . '</h2>
+		<h2 class="eeSFL_UploadFilesTitle">' . esc_html__('Upload Files', 'avpvh-filelist') . '</h2>';
+		}
+
+		 $eeOutput .= '
 		<div class="eeClearFix" id="eeSFL_FileDropZone" ondrop="eeSFL_DropHandler(event);" ondragover="eeSFL_DragOverHandler(event);">';
 
 		$eeName = ''; $eeEmail = '';
@@ -122,7 +131,13 @@ class Avpvh_Flst_Uploads {
 
 		 $eeOutput .= '
 		</div>
-		</form>
+		</form>';
+
+		if($eeCollapsible) {
+			 $eeOutput .= "\n</details>";
+		}
+
+		 $eeOutput .= '
 
 		<!-- END Upload Form -->';
 
