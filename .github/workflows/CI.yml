@@ -51,6 +51,9 @@ jobs:
       ignore-codes: |
         outdated_tested_upto_header
         plugin_updater_detected
+      # Request input that reaches SQL, output, headers, files or shell commands unescaped
+      # fails the build. Much of the code comes from Simple File List.
+      psalm-taint: true
 
   # The checks below are this plugin's own.
   phpcs:

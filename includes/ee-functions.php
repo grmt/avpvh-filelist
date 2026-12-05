@@ -1330,6 +1330,7 @@ function avpvh_flst_file_editor() {
 		avpvh_flst_debug_log("ERROR: File is not in the list: " . $eeFileName, 'Admin', $eeSFL->eeListID);
 		return "File Not Found";
 	}
+	$eeFileName = rtrim((string) avpvh_flst_listed_item($eeSFL->eeAllFiles, $eeFileName)['FilePath'], '/'); // From here on the list's own entry, not the request
 
 	// SECURITY: Front-end management never reaches items the user may not read (list or per-file access).
 	// Answer as for an unlisted item, so restricted names are not confirmed.

@@ -100,6 +100,8 @@ function avpvh_flst_ldap_enabled($eeSettings = null) {
  *
  * @param string $eeValue
  * @return string
+ *
+ * @psalm-taint-escape ldap
  */
 function avpvh_flst_ldap_escape($eeValue) {
 	return strtr((string) $eeValue, array(

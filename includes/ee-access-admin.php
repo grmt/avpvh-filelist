@@ -325,7 +325,7 @@ function avpvh_flst_groups_page() {
 
 		if( isset($_POST['eeSFL_TestGroups']) ) {
 
-			$eeDirectory = new Avpvh_Flst_Ldap_Directory($eeSettings);
+			$eeDirectory = new Avpvh_Flst_Ldap_Directory(avpvh_flst_ldap_settings()); // As just saved
 			$eeLines = array();
 
 			$eeAll = $eeDirectory->eeAllGroups();
