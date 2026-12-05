@@ -7,6 +7,7 @@
 .eePickerThingy { color: rgba(218, 218, 220, 0.8); }
 
 .eeSFL,
+.eeSFL_UploadToggle,
 #eeSFL_UploadForm {
 
 	/* 	THEME - LIGHT */
