@@ -1,5 +1,6 @@
 <?php
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,9 +23,7 @@ class SearchTest extends TestCase {
 		$this->assertSame(array('café'), avpvh_flst_search_terms('CAFÉ'));
 	}
 
-	/**
-	 * @dataProvider provide_searches
-	 */
+	#[DataProvider('provide_searches')]
 	public function test_filter_matches_every_word_and_keeps_keys($eeQuery, $eeExpectedKeys) {
 		$this->assertSame($eeExpectedKeys, array_keys(avpvh_flst_filter_files($this->files(), $eeQuery)));
 	}

@@ -1,5 +1,6 @@
 <?php
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -211,9 +212,7 @@ class AccessTest extends TestCase {
 		$this->assertSame('thumb_secret.jpg', $eeResult['name']);
 	}
 
-	/**
-	 * @dataProvider provide_bad_requests
-	 */
+	#[DataProvider('provide_bad_requests')]
 	public function test_resolve_rejects_paths_outside_the_list($eeListID, $eePath) {
 		$this->assertSame(404, avpvh_flst_resolve_file_request($eeListID, $eePath, FALSE, 1, $this->eeRoot)['status']);
 	}
@@ -237,9 +236,7 @@ class AccessTest extends TestCase {
 		$this->assertSame(404, avpvh_flst_resolve_file_request(1, 'link.txt', FALSE, 1, $this->eeRoot)['status']);
 	}
 
-	/**
-	 * @dataProvider provide_ranges
-	 */
+	#[DataProvider('provide_ranges')]
 	public function test_parse_range($eeHeader, $eeExpected) {
 		$this->assertSame($eeExpected, avpvh_flst_parse_range($eeHeader, 1000));
 	}
