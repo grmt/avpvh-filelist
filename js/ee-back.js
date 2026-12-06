@@ -45,7 +45,7 @@ function eeShortcodeBuilder(eeNewOption, eeInputType) {
 
 	// Get Current Atts
 	var eeShortcode = eeShortcode.replace('[' + eeBaseShortcode, ''); // Trim down to just the atts
-	var eeShortcodeAtts = eeShortcode.replace(']', '').trim();
+	var eeShortcodeAtts = eeShortcode.replace(/\]/g, '').trim();
 
 	// Are there any?
 	if(eeShortcodeAtts.length) {
@@ -68,8 +68,7 @@ function eeShortcodeBuilder(eeNewOption, eeInputType) {
 
 		         eeValue = eeArray1[eeKey];
 
-		         eeValue = eeValue.replace('"', ''); // Strip quotes
-		         eeValue = eeValue.replace('"', ''); // Strip quotes
+		         eeValue = eeValue.replace(/"/g, ''); // Strip quotes
 
 		         console.log('eeValue: ' + eeValue);
 

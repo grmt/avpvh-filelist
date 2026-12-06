@@ -312,17 +312,24 @@ function eeSFL_EditFileAction(eeSFL_FileID, eeSFL_FileAction) {
 
 					// Update hrefs by swapping the old filename for the new one in the existing URL.
 					// This preserves the full URL format including site URL, subfolder, and any query params (e.g. SFLA ee-get-file URLs).
-					var eeOldFileURL = jQuery('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileName').attr('href');
-					if(eeOldFileURL) { jQuery('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileName').attr('href', eeOldFileURL.replace(eeSFL_FileNameOld, eeSFL_FileNameNew)); }
-
-					var eeOldThumbURL = jQuery('#eeSFL_FileID-' + eeSFL_FileID + ' td.eeSFL_Thumbnail a').attr('href');
-					if(eeOldThumbURL) { jQuery('#eeSFL_FileID-' + eeSFL_FileID + ' td.eeSFL_Thumbnail a').attr('href', eeOldThumbURL.replace(eeSFL_FileNameOld, eeSFL_FileNameNew)); }
-
-					var eeOldOpenURL = jQuery('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileOpen').attr('href');
-					if(eeOldOpenURL) { jQuery('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileOpen').attr('href', eeOldOpenURL.replace(eeSFL_FileNameOld, eeSFL_FileNameNew)); }
-
-					var eeOldDownloadURL = jQuery('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileDownload').attr('href');
-					if(eeOldDownloadURL) { jQuery('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileDownload').attr('href', eeOldDownloadURL.replace(eeSFL_FileNameOld, eeSFL_FileNameNew)); }
+					var eeUpdateLinkHref = function(selector) {
+						var $link = jQuery(selector);
+						var oldUrl = $link.attr('href');
+						if (!oldUrl) return;
+						var candidate = oldUrl.replace(eeSFL_FileNameOld, eeSFL_FileNameNew);
+						try {
+							var parsed = new URL(candidate, window.location.href);
+							if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && /^https?:\/\//i.test(parsed.href)) {
+								$link.attr('href', parsed.href);
+							}
+						} catch (e) {
+							// Keep existing href if the constructed URL is invalid.
+						}
+					};
+					eeUpdateLinkHref('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileName');
+					eeUpdateLinkHref('#eeSFL_FileID-' + eeSFL_FileID + ' td.eeSFL_Thumbnail a');
+					eeUpdateLinkHref('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileOpen');
+					eeUpdateLinkHref('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileDownload');
 
 				
 
