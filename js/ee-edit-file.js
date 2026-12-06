@@ -312,8 +312,10 @@ function eeSFL_EditFileAction(eeSFL_FileID, eeSFL_FileAction) {
 
 					// Update hrefs by swapping the old filename for the new one in the existing URL.
 					// This preserves the full URL format including site URL, subfolder, and any query params (e.g. SFLA ee-get-file URLs).
-					var eeUpdateLinkHref = function(selector) {
-						var $link = jQuery(selector);
+					var eeRowEl = document.getElementById('eeSFL_FileID-' + eeSFL_FileID);
+					var $eeRow = eeRowEl ? jQuery(eeRowEl) : jQuery();
+					var eeUpdateLinkHref = function(subSelector) {
+						var $link = $eeRow.find(subSelector);
 						var oldUrl = $link.attr('href');
 						if (!oldUrl) return;
 						var candidate = oldUrl.replace(eeSFL_FileNameOld, eeSFL_FileNameNew);
@@ -326,10 +328,10 @@ function eeSFL_EditFileAction(eeSFL_FileID, eeSFL_FileAction) {
 							// Keep existing href if the constructed URL is invalid.
 						}
 					};
-					eeUpdateLinkHref('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileName');
-					eeUpdateLinkHref('#eeSFL_FileID-' + eeSFL_FileID + ' td.eeSFL_Thumbnail a');
-					eeUpdateLinkHref('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileOpen');
-					eeUpdateLinkHref('#eeSFL_FileID-' + eeSFL_FileID + ' a.eeSFL_FileDownload');
+					eeUpdateLinkHref('a.eeSFL_FileName');
+					eeUpdateLinkHref('td.eeSFL_Thumbnail a');
+					eeUpdateLinkHref('a.eeSFL_FileOpen');
+					eeUpdateLinkHref('a.eeSFL_FileDownload');
 
 				
 
