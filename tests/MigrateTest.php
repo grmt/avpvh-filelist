@@ -1,5 +1,6 @@
 <?php
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -7,9 +8,7 @@ use PHPUnit\Framework\TestCase;
  */
 class MigrateTest extends TestCase {
 
-	/**
-	 * @dataProvider provide_option_names
-	 */
+	#[DataProvider('provide_option_names')]
 	public function test_new_option_name($eeOld, $eeNew) {
 		$this->assertSame($eeNew, avpvh_flst_new_option_name($eeOld));
 	}
@@ -28,9 +27,7 @@ class MigrateTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider provide_content
-	 */
+	#[DataProvider('provide_content')]
 	public function test_rewrite_shortcodes($eeOld, $eeNew) {
 		$this->assertSame($eeNew, avpvh_flst_rewrite_shortcodes($eeOld));
 	}
