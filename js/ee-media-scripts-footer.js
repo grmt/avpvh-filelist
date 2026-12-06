@@ -1,3 +1,16 @@
+function eeSFLM_safeMediaUrl(raw) {
+	if (typeof raw !== 'string') return '';
+	try {
+		var parsed = new URL(raw, window.location.href);
+		if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') && /^https?:\/\//i.test(parsed.href)) {
+			return parsed.href;
+		}
+	} catch (e) {
+		return '';
+	}
+	return '';
+}
+
 // Upon page load completion...
 jQuery(document).ready(function($) {
 
@@ -47,29 +60,29 @@ jQuery(document).ready(function($) {
 
 					// Inline Audio Player
 					if(eeSFLM_Player == 'AUDIO' && typeof eeSFLM_Vars !== 'undefined' && eeSFLM_Vars.eeAudioEnabled == 'YES') {
+						var safeAudioUrl = eeSFLM_safeMediaUrl(eeSFLM_FileLink);
+						if (safeAudioUrl) {
+							var $audio = jQuery('<audio>', {
+								controls: true,
+								id: 'eeSFLM_AudioPlayer' + eeSFLM_ID,
+								'class': 'eeSFL_AudioPlayer'
+							});
+							if (typeof eeSFLM_Vars !== 'undefined' && eeSFLM_Vars.eeAudioHeight >= 1) {
+								$audio.css('height', Number(eeSFLM_Vars.eeAudioHeight) + 'px');
+							}
+							$audio.append(jQuery('<source>').attr({ src: safeAudioUrl, type: eeSFLM_FileMIME }));
+							$audio.append(document.createTextNode('Not Supported'));
+							var $wrap = jQuery('<div>', { 'class': 'eeSFL_AudioPlayerWrap' }).append($audio);
 
-
-						// Build and Add the Player
-						var eeSFLM_AudioPlayer = '<audio controls id="eeSFLM_AudioPlayer' + eeSFLM_ID + '" class="eeSFL_AudioPlayer" style="';
-
-						if(typeof eeSFLM_Vars !== 'undefined' && eeSFLM_Vars.eeAudioHeight >= 1) { eeSFLM_AudioPlayer += 'height:' + eeSFLM_Vars.eeAudioHeight + 'px;'; }
-
-						eeSFLM_AudioPlayer += '"><source src="' + eeSFLM_FileLink + '" type="' + eeSFLM_FileMIME + '">Not Supported</audio>';
-
-						if(eeSFL_ShowListStyle == 'TABLE') {
-
-							jQuery('#' + eeSFLM_ThisID + " td.eeSFL_FileName" ).append('<div class="eeSFL_AudioPlayerWrap">' + eeSFLM_AudioPlayer +  '</div>');
-
-						} else if(eeSFL_ShowListStyle == 'TILES') {
-
-							jQuery('#' + eeSFLM_ThisID + " .eeSFL_FileDesc" ).append('<div class="eeSFL_AudioPlayerWrap">' + eeSFLM_AudioPlayer +  '</div>');
-
-						} else if(eeSFL_ShowListStyle == 'FLEX') {
-
-							jQuery('#' + eeSFLM_ThisID + " .eeSFL_FileLink" ).append('<div class="eeSFL_AudioPlayerWrap">' + eeSFLM_AudioPlayer +  '</div>');
-
+							var $row = jQuery(this);
+							if (eeSFL_ShowListStyle == 'TABLE') {
+								$row.find('td.eeSFL_FileName').append($wrap);
+							} else if (eeSFL_ShowListStyle == 'TILES') {
+								$row.find('.eeSFL_FileDesc').append($wrap);
+							} else if (eeSFL_ShowListStyle == 'FLEX') {
+								$row.find('.eeSFL_FileLink').append($wrap);
+							}
 						}
-
 					}
 
 
@@ -108,22 +121,21 @@ jQuery(document).ready(function($) {
 		var eeSFLM_FileMIME = jQuery("eeSFL_FileID-" + eeSFLM_ThisID + " .eeSFL_FileMimeType").text();
 
 		if(eeSFLM_ThisID !== undefined) {
-
-			// alert('PLAY');
-
-			var eeSFLM_VideoPlayer = '<div class="eeSFLM_Modal" id="eeSFLM_Video"><div class="eeSFLM_ModalBackground"></div><div class="eeSFLM_ModalBody">';
-
-			eeSFLM_VideoPlayer += '<button class="eeSFLM_ModalClose">&times;</button>';
-
+			var safeVideoUrl = eeSFLM_safeMediaUrl(eeSFLM_ThisURL);
+			if (!safeVideoUrl) {
+				return;
+			}
 			var browserWarning = (typeof eeSFLM_Vars !== 'undefined') ? eeSFLM_Vars.eeBrowserWarning : 'Browser is Not Compatible';
-			eeSFLM_VideoPlayer += '<video id="eeSFLM_VideoPlayer" autoplay controls><source src="' + eeSFLM_ThisURL + '" type="' + eeSFLM_FileMIME + '">' + browserWarning + '</video>';
+			var $video = jQuery('<video>', { id: 'eeSFLM_VideoPlayer', autoplay: true, controls: true })
+				.append(jQuery('<source>').attr({ src: safeVideoUrl, type: eeSFLM_FileMIME }))
+				.append(document.createTextNode(browserWarning));
+			var $close = jQuery('<button>', { 'class': 'eeSFLM_ModalClose', type: 'button' }).text('\u00d7');
+			var $body = jQuery('<div>', { 'class': 'eeSFLM_ModalBody' }).append($close, $video);
+			var $modal = jQuery('<div>', { 'class': 'eeSFLM_Modal', id: 'eeSFLM_Video' })
+				.append(jQuery('<div>', { 'class': 'eeSFLM_ModalBackground' }), $body);
 
-			eeSFLM_VideoPlayer += '</div></div>';
-
-			jQuery('.eeSFL').append(eeSFLM_VideoPlayer);
-
-			jQuery('#eeSFLM_Video').show();
-
+			jQuery('.eeSFL').append($modal);
+			$modal.show();
 		}
 
 	});
