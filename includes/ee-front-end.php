@@ -209,7 +209,7 @@ function avpvh_flst_front_end($atts, $content = null) { // Shortcode Usage: [eeS
 	}
 
 	if($eeShowUploadForm AND $eeSFL->eeListSettings['UploadPosition'] == 'Above') {
-		 $eeOutput .= $eeSFLU->upload_form();
+		 $eeOutput .= $eeSFLU->upload_form(TRUE);
 	}
 
 
@@ -248,7 +248,7 @@ function avpvh_flst_front_end($atts, $content = null) { // Shortcode Usage: [eeS
 	}
 
 	if($eeShowUploadForm AND $eeSFL->eeListSettings['UploadPosition'] == 'Below') {
-		 $eeOutput .= $eeSFLU->upload_form();
+		 $eeOutput .= $eeSFLU->upload_form(TRUE);
 	}
 
 	// Smooth Scrolling is AWESOME!
