@@ -4,7 +4,7 @@ Tags: file manager, file sharing, document library, file access, ldap
 Requires at least: 7.1
 Requires PHP: 8.4
 Tested up to: 7.1
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,9 @@ In the [issues on GitHub](https://github.com/grmt/avpvh-filelist/issues). Please
 
 
 == Changelog ==
+
+= 1.0.7 =
+* Change: The front-end upload form now starts collapsed in a native `<details>` toggle ("Upload Files" / "Bestanden uploaden"), so it doesn't push the file list down for administrators and file managers while staying one click away.
 
 = 1.0.6 =
 * New: Send files to a group or a mailing list. With avpvh-members, the "To" field of the send dialog offers your own directory groups (not the membership groups) and the mailing lists you may send to; everyone gets their own e-mail, sent and archived through Mailings. Other plugins can offer targets through the `avpvh_flst_send_targets` and `avpvh_flst_send_to_target` filters.
