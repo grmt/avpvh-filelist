@@ -8,8 +8,8 @@ Plugin Name: AV-PvH File List
 Plugin URI: https://github.com/grmt/avpvh-filelist
 Description: File lists with uploads, access control, search and paging. Based on Simple File List by Mitchell Bennis (simplefilelist.com); not affiliated with the original author.
 Author: grmt
-Version: 1.0.7
-Requires at least: 7.1
+Version: 1.0.8
+Requires at least: 7.2
 Requires PHP: 8.4
 Author URI: https://github.com/grmt
 License: GPLv2 or later
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 require_once __DIR__ . '/includes/ee-github-updater.php';
 
 // CONSTANTS
-if(!defined('AVPVH_FLST_VERSION')) { define('AVPVH_FLST_VERSION', '1.0.7'); }
+if(!defined('AVPVH_FLST_VERSION')) { define('AVPVH_FLST_VERSION', '1.0.8'); }
 define('AVPVH_FLST_NAME', 'AV-PvH File List');
 define('AVPVH_FLST_SLUG', 'avpvh-filelist');
 define('AVPVH_FLST_PRODUCT', 'Free');

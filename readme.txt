@@ -1,10 +1,10 @@
 === AV-PvH File List ===
 Contributors: grmt, eemitch
 Tags: file manager, file sharing, document library, file access, ldap
-Requires at least: 7.1
+Requires at least: 7.2
 Requires PHP: 8.4
-Tested up to: 7.1
-Stable tag: 1.0.7
+Tested up to: 7.2
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,9 @@ In the [issues on GitHub](https://github.com/grmt/avpvh-filelist/issues). Please
 
 
 == Changelog ==
+
+= 1.0.8 =
+* Requires WordPress 7.2, the current release, and is tested up to it.
 
 = 1.0.7 =
 * Change: The front-end upload form now starts collapsed in a native `<details>` toggle ("Upload Files" / "Bestanden uploaden"), so it doesn't push the file list down for administrators and file managers while staying one click away.
