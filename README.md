@@ -41,7 +41,7 @@ The full list is in the changelog in `readme.txt`. In short:
 
 **Name and code**
 - Renamed to AV-PvH File List (folder `avpvh-filelist`, shortcode `[avpvh_filelist]`), with all code under the `avpvh_flst_` prefix. A site running Simple File List moves over on the first request: settings and lists are copied, the shortcode is rewritten in posts and widgets, and `[eeSFL]` keeps working.
-- Requires PHP 8.4 and WordPress 7.1; unit and integration tests (WordPress, MariaDB, OpenLDAP) run in CI.
+- Requires PHP 8.4 and WordPress 7.2; unit and integration tests (WordPress, MariaDB, OpenLDAP) run in CI.
 
 ## History
 
