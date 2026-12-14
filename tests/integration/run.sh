@@ -136,6 +136,11 @@ $DC exec -T -u www-data wordpress bash -c '
 ANON_NONCE=$(wp eval 'echo wp_create_nonce("eeSFL_ActionNonce");')
 
 SFL_IT_URL="$URL" SFL_IT_PAGE="$PAGE" SFL_IT_ANON_NONCE="$ANON_NONCE" python3 -I test_access.py
+# The same upload in a real browser, running the upload script itself
+# (the image has Chromium; the Python package of the image's version is installed into it per run)
+PLAYWRIGHT=$(sed -n 's#.*playwright/python:v\([0-9.]*\)-.*#\1#p' docker-compose.yml)
+$DC run --rm -T -e SFL_IT_URL="$URL" -e SFL_IT_PAGE="$PAGE" browser sh -c \
+	"pip install -q --disable-pip-version-check --root-user-action=ignore --break-system-packages playwright==$PLAYWRIGHT && python3 -I test_browser.py"
 if [ "$MIGRATION_FAILS" -gt 0 ]; then echo "FAIL: $MIGRATION_FAILS migration check(s) failed"; exit 1; fi
 
 # A page view adjusts the settings for its visitor (uploads off for someone who may not upload).

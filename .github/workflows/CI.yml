@@ -106,5 +106,5 @@ jobs:
       - name: "Checkout"
         uses: actions/checkout@v7
 
-      - name: "Start WordPress and OpenLDAP, run the HTTP tests"
+      - name: "Start WordPress and OpenLDAP, run the HTTP and browser tests"
         run: tests/integration/run.sh
