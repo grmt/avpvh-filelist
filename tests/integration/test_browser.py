@@ -10,6 +10,7 @@ Started by run.sh after test_access.py, in the Playwright image (docker-compose.
 """
 import os
 import sys
+import urllib.parse
 
 from playwright.sync_api import sync_playwright
 
@@ -36,17 +37,18 @@ def main():
         page = browser.new_page()
         dialogs, errors = [], []
         page.on('dialog', lambda d: (dialogs.append(d.message), d.dismiss()))  # The uploader alerts on errors
-        # Script errors on the file list's page; not on wp-admin/profile.php, where WordPress sends
-        # a subscriber after login (core's user-profile.js throws there in a headless browser)
-        page.on('pageerror', lambda e: errors.append(e.stack or str(e)) if 'page_id=' in page.url else None)
+        page.on('pageerror', lambda e: errors.append(e.stack or str(e)))
 
-        page.goto(BASE + '/wp-login.php')
+        # Straight to the list after login. Without redirect_to WordPress sends a subscriber to
+        # wp-admin/profile.php, and leaving that before it has loaded makes core's user-profile.js
+        # throw in its beforeunload handler ($form is only set on DOM-ready).
+        page.goto(BASE + '/wp-login.php?redirect_to=' + urllib.parse.quote(BASE + '/?page_id=' + PAGE, safe=''))
         page.fill('#user_login', 'jan')
         page.fill('#user_pass', 'pw-jan')
         with page.expect_navigation():
             page.click('#wp-submit')
-
-        page.goto(BASE + '/?page_id=' + PAGE)
+        page.wait_for_load_state()
+        check('browser: signed in and on the list page', 'page_id=' + PAGE in page.url, page.url)
         page.click('summary.eeSFL_UploadToggleSummary')  # The form starts collapsed
         check('browser: the upload form has a description field', page.is_visible('#eeSFL_FileDesc'))
         page.fill('#eeSFL_FileDesc', DESCRIPTION)
