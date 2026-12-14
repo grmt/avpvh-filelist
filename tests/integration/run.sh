@@ -176,6 +176,16 @@ expect "send: an address, with the signed-in sender as reply address" "$(wp eval
 echo $r === "SUCCESS" && $m["to"] === "lid@example.org" && strpos($m["message"], basename($file)) !== false && strpos($m["headers"], "Reply-To: admin@example.org") !== false ? "yes" : "no: $r";' 2>/dev/null)"
 $DC exec -T -u www-data wordpress rm -f /var/www/html/wp-content/mu-plugins/send-targets.php
 
+# Uploading: after the files are uploaded, the form sends their names so they are added to the list
+echo "--- uploading"
+$DC exec -T -u www-data wordpress bash -c 'echo "%PDF-1.4" > /var/www/html/wp-content/uploads/simple-file-list/upload-test.pdf'
+UPLOAD_SETUP='$s = get_option("avpvh_flst_settings_1"); $s["AllowUploads"] = "YES"; $s["UploadConfirm"] = "NO"; update_option("avpvh_flst_settings_1", $s);
+$_POST = $_REQUEST = array("eeSFL_Upload" => "TRUE", "eeListID" => 1, "avpvh-filelist-upload-form-nonce" => wp_create_nonce("avpvh-filelist-upload-form"));'
+expect "upload: the uploaded file is added to the list" "$(wp eval --user=1 "$UPLOAD_SETUP"' $_POST["avpvh_flst_files"] = $_REQUEST["avpvh_flst_files"] = "[\"upload-test.pdf\"]"; do_shortcode("[avpvh_filelist]");
+echo avpvh_flst_listed_item(get_option("avpvh_flst_files_1"), "upload-test.pdf") ? "yes" : "no";' 2>/dev/null)"
+expect "upload: no files gives a message in the list, not an error page" "$(wp eval --user=1 "$UPLOAD_SETUP"' $_POST["avpvh_flst_files"] = $_REQUEST["avpvh_flst_files"] = "[]"; $html = do_shortcode("[avpvh_filelist]");
+echo strpos($html, "No files were uploaded") !== false && strpos($html, "eeSFL_UploadForm") !== false ? "yes" : "no";' 2>&1 | tail -1)"
+
 # The last file leaving the folder: the rescan must store the empty list
 echo "--- the last file removed from the folder"
 $DC exec -T -u www-data wordpress bash -c 'cd /var/www/html/wp-content/uploads/simple-file-list && find . -maxdepth 1 -type f ! -name index.html ! -name .htaccess -delete'

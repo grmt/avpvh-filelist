@@ -2520,3 +2520,7 @@ msgstr "Bestanden versturen staat niet aan"
 #: includes/ee-class-send.php
 msgid "Too many emails sent. Please try again later."
 msgstr "Te veel e-mails verstuurd. Probeer het later opnieuw."
+
+#: includes/ee-class-uploads.php
+msgid "No files were uploaded. Choose one or more files and try again. If it keeps failing, the file may be too large or of a type this list does not accept."
+msgstr "Er zijn geen bestanden geüpload. Kies een of meer bestanden en probeer het opnieuw. Lukt het steeds niet, dan is het bestand misschien te groot of van een type dat deze lijst niet aanneemt."

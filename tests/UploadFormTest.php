@@ -52,6 +52,26 @@ final class UploadFormTest extends TestCase {
 		$GLOBALS['eeSFL'] = $this->eePrevSFL;
 	}
 
+	// The form's hidden list of uploaded names must have the name the server reads (broken in 1.0.0-1.0.8)
+	public function testFormSendsTheFileListUnderTheNameTheServerReads(): void {
+		$eeHtml = (new Avpvh_Flst_Uploads())->upload_form(false);
+		$this->assertStringContainsString('name="avpvh_flst_files"', $eeHtml);
+		$this->assertStringContainsString('id="eeSFL_FileList"', $eeHtml); // ee-uploader.js fills it by id
+	}
+
+	public function testRequestFilesJsonReadsTheNewAndTheOldFieldName(): void {
+		$eePost = $_POST;
+		$_POST = array();
+		$this->assertSame('[]', avpvh_flst_upload_request_files_json());
+		$_POST = array('avpvh_flst_files' => '[\"a.pdf\"]');
+		$this->assertSame('["a.pdf"]', avpvh_flst_upload_request_files_json());
+		$_POST = array('eeSFL_FileList' => '["b.pdf"]'); // A page from before the fix
+		$this->assertSame('["b.pdf"]', avpvh_flst_upload_request_files_json());
+		$_POST = array('avpvh_flst_files' => array('x'));
+		$this->assertSame('[]', avpvh_flst_upload_request_files_json());
+		$_POST = $eePost;
+	}
+
 	public function testCollapsibleFrontEndWrapsFormInDetailsAndKeepsNoticeOutside(): void {
 		$eeUploads = new Avpvh_Flst_Uploads();
 		$eeHtml = $eeUploads->upload_form(true);
