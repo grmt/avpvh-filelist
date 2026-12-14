@@ -1,4 +1,5 @@
-# Throwaway stack for the integration tests: WordPress + this plugin, MariaDB, OpenLDAP.
+# Throwaway stack for the integration tests: WordPress + this plugin, MariaDB, OpenLDAP,
+# and a browser (Playwright) for test_browser.py.
 # All passwords here are test values for containers that live only during the test run.
 name: sfl-it
 
@@ -45,3 +46,15 @@ services:
         define('WP_DEBUG_DISPLAY', false);
     volumes:
       - ../..:/var/www/html/wp-content/plugins/avpvh-filelist:ro
+
+  # Chromium with Playwright for Python, for test_browser.py. Only started by `run` (profile).
+  # Host networking: the site's address is http://localhost:<port>, as for the HTTP tests.
+  browser:
+    image: mcr.microsoft.com/playwright/python:v1.66.0-noble
+    profiles: ['browser']
+    network_mode: host
+    ipc: host
+    init: true
+    working_dir: /tests
+    volumes:
+      - .:/tests:ro

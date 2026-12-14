@@ -4,7 +4,7 @@ Tags: file manager, file sharing, document library, file access, ldap
 Requires at least: 7.2
 Requires PHP: 8.4
 Tested up to: 7.2
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,10 @@ In the [issues on GitHub](https://github.com/grmt/avpvh-filelist/issues). Please
 
 
 == Changelog ==
+
+= 1.0.9 =
+* Fix: After an upload through the upload form, the uploader got a white "ERROR 98 - ProcessUpload" page. Since 1.0.0 the form sent the uploaded file names under its old field name, so the server saw none. The files themselves were saved and appeared in the list at the next page view, but without the description and uploader entered in the form, and no upload notification was sent.
+* Change: When no file reaches the server, the list shows a message with the upload form again, instead of an error page.
 
 = 1.0.8 =
 * Requires WordPress 7.2, the current release, and is tested up to it.

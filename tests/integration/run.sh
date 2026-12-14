@@ -136,6 +136,11 @@ $DC exec -T -u www-data wordpress bash -c '
 ANON_NONCE=$(wp eval 'echo wp_create_nonce("eeSFL_ActionNonce");')
 
 SFL_IT_URL="$URL" SFL_IT_PAGE="$PAGE" SFL_IT_ANON_NONCE="$ANON_NONCE" python3 -I test_access.py
+# The same upload in a real browser, running the upload script itself
+# (the image has Chromium; the Python package of the image's version is installed into it per run)
+PLAYWRIGHT=$(sed -n 's#.*playwright/python:v\([0-9.]*\)-.*#\1#p' docker-compose.yml)
+$DC run --rm -T -e SFL_IT_URL="$URL" -e SFL_IT_PAGE="$PAGE" browser sh -c \
+	"pip install -q --disable-pip-version-check --root-user-action=ignore --break-system-packages playwright==$PLAYWRIGHT && python3 -I test_browser.py"
 if [ "$MIGRATION_FAILS" -gt 0 ]; then echo "FAIL: $MIGRATION_FAILS migration check(s) failed"; exit 1; fi
 
 # A page view adjusts the settings for its visitor (uploads off for someone who may not upload).
@@ -175,6 +180,16 @@ echo strpos($r, "SUCCESS") === false && get_option("sfl_it_sent_to_target") === 
 expect "send: an address, with the signed-in sender as reply address" "$(wp eval --user=1 "$SEND_SETUP"' $_POST["to"] = "lid@example.org"; $r = $send->send_files_email(); $m = get_option("sfl_it_wp_mail");
 echo $r === "SUCCESS" && $m["to"] === "lid@example.org" && strpos($m["message"], basename($file)) !== false && strpos($m["headers"], "Reply-To: admin@example.org") !== false ? "yes" : "no: $r";' 2>/dev/null)"
 $DC exec -T -u www-data wordpress rm -f /var/www/html/wp-content/mu-plugins/send-targets.php
+
+# Uploading: after the files are uploaded, the form sends their names so they are added to the list
+echo "--- uploading"
+$DC exec -T -u www-data wordpress bash -c 'echo "%PDF-1.4" > /var/www/html/wp-content/uploads/simple-file-list/upload-test.pdf'
+UPLOAD_SETUP='$s = get_option("avpvh_flst_settings_1"); $s["AllowUploads"] = "YES"; $s["UploadConfirm"] = "NO"; update_option("avpvh_flst_settings_1", $s);
+$_POST = $_REQUEST = array("eeSFL_Upload" => "TRUE", "eeListID" => 1, "avpvh-filelist-upload-form-nonce" => wp_create_nonce("avpvh-filelist-upload-form"));'
+expect "upload: the uploaded file is added to the list" "$(wp eval --user=1 "$UPLOAD_SETUP"' $_POST["avpvh_flst_files"] = $_REQUEST["avpvh_flst_files"] = "[\"upload-test.pdf\"]"; do_shortcode("[avpvh_filelist]");
+echo avpvh_flst_listed_item(get_option("avpvh_flst_files_1"), "upload-test.pdf") ? "yes" : "no";' 2>/dev/null)"
+expect "upload: no files gives a message in the list, not an error page" "$(wp eval --user=1 "$UPLOAD_SETUP"' $_POST["avpvh_flst_files"] = $_REQUEST["avpvh_flst_files"] = "[]"; $html = do_shortcode("[avpvh_filelist]");
+echo strpos($html, "No files were uploaded") !== false && strpos($html, "eeSFL_UploadForm") !== false ? "yes" : "no";' 2>&1 | tail -1)"
 
 # The last file leaving the folder: the rescan must store the empty list
 echo "--- the last file removed from the folder"

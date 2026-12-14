@@ -863,6 +863,24 @@ function avpvh_flst_is_listed_item($eeAllFiles, $eeName) {
 }
 
 
+/**
+ * The JSON list of uploaded file names that the upload form sends after its files are uploaded.
+ * Pages from before 1.0.9 still send it as eeSFL_FileList.
+ *
+ * @return string e.g. ["Sunset.jpg","Boats.jpg"]; '[]' when there is none
+ */
+function avpvh_flst_upload_request_files_json() {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- the caller checks the upload form's nonce
+	foreach( array('avpvh_flst_files', 'eeSFL_FileList') as $eeField ) {
+		if( isset($_POST[$eeField]) && is_string($_POST[$eeField]) && $_POST[$eeField] !== '' ) {
+			return sanitize_textarea_field(wp_unslash($_POST[$eeField]));
+		}
+	}
+	// phpcs:enable
+	return '[]';
+}
+
+
 // The stored entry of a listed item, or an empty array when it is not in the list.
 function avpvh_flst_listed_item($eeAllFiles, $eeName) {
 

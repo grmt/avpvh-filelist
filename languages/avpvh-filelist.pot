@@ -1957,3 +1957,7 @@ msgstr ""
 #: includes/ee-class-send.php
 msgid "Too many emails sent. Please try again later."
 msgstr ""
+
+#: includes/ee-class-uploads.php
+msgid "No files were uploaded. Choose one or more files and try again. If it keeps failing, the file may be too large or of a type this list does not accept."
+msgstr ""

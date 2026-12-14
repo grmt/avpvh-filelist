@@ -37,7 +37,7 @@ class Avpvh_Flst_Uploads {
 		<input type="hidden" name="eeSFL_Upload" value="TRUE" />
 		<input type="hidden" name="eeListID" value="' . $eeListID . '" />
 		<input type="hidden" name="eeSFL_FileCount" value="" id="eeSFL_FileCount" />
-		<input type="hidden" name="eeSFL_FileList" value="" id="eeSFL_FileList" />';
+		<input type="hidden" name="avpvh_flst_files" value="" id="eeSFL_FileList" />';
 		if($eeObject->eeEnvironment['wpUserID'] > 0) {  $eeOutput .= '
 		<input type="hidden" name="eeSFL_FileOwner" value="' . $eeObject->eeEnvironment['wpUserID'] . '" id="eeSFL_FileOwner" />
 		'; }
@@ -186,10 +186,14 @@ class Avpvh_Flst_Uploads {
 				}
 			}
 
-			if( $eeListID >=1 ) { $this->process_upload_job($eeListID); $eeObject->eeListID = $eeListID; }
+			$eeJobDone = FALSE;
+			if( $eeListID >=1 ) { $eeJobDone = $this->process_upload_job($eeListID); $eeObject->eeListID = $eeListID; }
+
+			// Nothing processed: show the form again with the reason, not a confirmation
+			if( $eeJobDone !== TRUE ) { return FALSE; }
 
 			$eeMessages[] = 'List ID: ' . $eeListID;
-			$eeMessages[] = isset($_POST['avpvh_flst_files']) ? sanitize_textarea_field(wp_unslash($_POST['avpvh_flst_files'])) : 'No file list provided'; // json string
+			$eeMessages[] = avpvh_flst_upload_request_files_json(); // json string
 
 			// Add Custom Hook
 			if( is_admin() ) {
@@ -228,7 +232,7 @@ class Avpvh_Flst_Uploads {
 		$eeObject->eeUserMessages['notice'][] = 'Processing the Upload Job...';
 
 		// Get a list of the original file names that were uploaded. JSON STRING
-		$eeFileListString = isset($_POST['avpvh_flst_files']) ? sanitize_textarea_field(wp_unslash($_POST['avpvh_flst_files'])) : '[]'; // ["Sunset2.jpg","Sunset.jpg","Boats.jpg"]
+		$eeFileListString = avpvh_flst_upload_request_files_json(); // ["Sunset2.jpg","Sunset.jpg","Boats.jpg"]
 		$eeFileListArray = json_decode($eeFileListString);
 
 		if(!is_array($eeFileListArray)) {
@@ -483,8 +487,10 @@ class Avpvh_Flst_Uploads {
 
 
 			} else {
+				// The files never reached the server (failed, too large, refused, or none chosen)
 				$_POST = array();
-				wp_die('ERROR 98 - ProcessUpload');
+				$eeObject->eeUserMessages['errors'][] = esc_html__('No files were uploaded. Choose one or more files and try again. If it keeps failing, the file may be too large or of a type this list does not accept.', 'avpvh-filelist');
+				return FALSE;
 			}
 
 		} else {

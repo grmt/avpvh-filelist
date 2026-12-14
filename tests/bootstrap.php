@@ -49,6 +49,7 @@ function home_url($eePath = '') { return 'https://example.org' . $eePath; }
 function wp_json_encode($eeData) { return json_encode($eeData); }
 function __($eeText, $eeDomain = 'default') { return $eeText; }
 if( !function_exists('sanitize_text_field') ) { function sanitize_text_field($eeValue) { return trim(strip_tags((string) $eeValue)); } }
+if( !function_exists('sanitize_textarea_field') ) { function sanitize_textarea_field($eeValue) { return trim(strip_tags((string) $eeValue)); } }
 function esc_html($eeText) { return htmlspecialchars((string) $eeText, ENT_QUOTES); }
 function esc_attr($eeText) { return htmlspecialchars((string) $eeText, ENT_QUOTES); }
 function esc_url($eeURL) { return htmlspecialchars((string) $eeURL, ENT_QUOTES); }
