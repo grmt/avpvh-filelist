@@ -4,6 +4,7 @@ Started by run.sh, which sets up the site, users, directory and files. Uses only
 standard library. Steps run in order, because later steps depend on the settings saved earlier.
 """
 import html
+import json
 import http.cookiejar
 import os
 import re
@@ -49,12 +50,14 @@ class Forms(HTMLParser):
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag == 'form':
-            self.cur = {'action': a.get('action', ''), 'fields': [], 'ids': []}
+            self.cur = {'action': a.get('action', ''), 'fields': [], 'ids': [], 'names': {}}
             self.forms.append(self.cur)
         if self.cur is None:
             return
         if a.get('id'):
             self.cur['ids'].append(a['id'])
+            if a.get('name'):
+                self.cur['names'][a['id']] = a['name']  # Scripts fill fields by id; the server reads them by name
         if tag == 'input' and a.get('name') and 'disabled' not in a:
             kind = a.get('type', 'text')
             if kind in ('checkbox', 'radio'):
@@ -322,6 +325,29 @@ def step_front_manage(admin):
     check('upload: a restricted file is not overwritten', content('piet', 'notulen-bestuur.pdf') == original, (answer, content('piet', 'notulen-bestuur.pdf')))
     answer = jan.upload('/wp-admin/admin-ajax.php', fields, 'ledenbrief.txt', b'nieuwe brief\n')[2].decode().strip()
     check('upload: a readable file is overwritten', content('jan', 'ledenbrief.txt') == b'nieuwe brief\n', (answer, content('jan', 'ledenbrief.txt')))
+
+    # A whole upload, as ee-uploader.js does it: send the file, then submit the form with the
+    # uploaded names and the description in the fields it fills by id. This checks that the
+    # form and the server agree on the field names (they didn't in 1.0.0-1.0.8: "ERROR 98").
+    status, _ = admin.submit(ADMIN + '&tab=settings&subtab=uploader_settings&eeListID=1', 'eeGetUploaderDesc', {'eeGetUploaderDesc': 'YES'})
+    check('upload form: uploaders are asked for a description', status == 200, status)
+    answer = jan.upload('/wp-admin/admin-ajax.php', fields, 'verslag-upload.txt', b'verslag\n')[2].decode().strip()
+    check('upload form: the file is uploaded', answer == 'SUCCESS', answer)
+    parser = Forms()
+    parser.feed(jan.text('/?page_id=' + PAGE))
+    form = next((f for f in parser.forms if 'eeSFL_FileList' in f['ids']), None)
+    check('upload form: the page has the upload form', form is not None)
+    if form is not None:
+        names = form['names']
+        check('upload form: it has the description field', 'eeSFL_FileDesc' in names, sorted(names))
+        values = {names['eeSFL_FileList']: json.dumps(['verslag-upload.txt']), names['eeSFL_FileCount']: '1'}
+        if 'eeSFL_FileDesc' in names:
+            values[names['eeSFL_FileDesc']] = 'Verslag van de proef'
+        status, page = jan.submit('/?page_id=' + PAGE, 'eeSFL_FileList', values)
+        check('upload form: the server takes the uploaded names', status == 200 and 'ERROR 98' not in page and 'No files were uploaded' not in page, (status, re.findall(r'eeSFL_ResultsNotification[^>]*>(.{0,200})', page, re.S)))
+        page = jan.text('/?page_id=' + PAGE)
+        check('upload form: the file is listed', 'verslag-upload.txt' in page)
+        check('upload form: with the description from the form', 'Verslag van de proef' in page)
 
     # Bulk delete of every item: only jan's own readable files go
     page = jan.text('/?page_id=' + PAGE)
